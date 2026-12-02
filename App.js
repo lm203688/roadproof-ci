@@ -10,6 +10,7 @@ import TruckScreen from './src/screens/TruckScreen';
 import InspectScreen from './src/screens/InspectScreen';
 import DefectsScreen from './src/screens/DefectsScreen';
 import RecordScreen from './src/screens/RecordScreen';
+import { reviewOnOpen, reviewOnValue } from './src/review';
 
 const TABS = [
   { key: 'truck', label: 'Truck' },
@@ -27,7 +28,14 @@ export default function App() {
   useEffect(() => {
     store.load().then(setState);
     ai.availability().then(setAiStatus);
+    reviewOnOpen();
   }, []);
+
+  // 完成一份检查后记一次价值事件；是否真弹评分由原生侧的门槛决定
+  const recordCount = state.inspections.length;
+  useEffect(() => {
+    if (recordCount > 0) reviewOnValue();
+  }, [recordCount]);
 
   const unit = useMemo(() => {
     return state.units.find((x) => x.id === state.activeUnitId) || state.units[0] || null;
